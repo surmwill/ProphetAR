@@ -243,23 +243,19 @@ namespace GridOperations
 
         public static NavigationInstructionSet ReverseBuildPathToOrigin((int row, int col) fromPosition, char[,] solvedGrid)
         {
-            int totalMagnitude = 0;
             List<NavigationInstruction> navigationInstructions = new List<NavigationInstruction>();
             (int row, int col) foundOrigin = default;
             
-            ReverseAndRememberDirectionBack(fromPosition, navigationInstructions, ref totalMagnitude, ref foundOrigin, solvedGrid);
-            return new NavigationInstructionSet(foundOrigin, fromPosition, navigationInstructions, totalMagnitude);
+            ReverseAndRememberDirectionBack(fromPosition, navigationInstructions, ref foundOrigin, solvedGrid);
+            return new NavigationInstructionSet(foundOrigin, fromPosition, navigationInstructions);
         }
 
         private static void ReverseAndRememberDirectionBack(
             (int row, int col) currentPosition, 
             List<NavigationInstruction> originToTarget, 
-            ref int totalMagnitude,
             ref (int row, int col) foundOrigin,
             char[,] solvedGrid)
         {
-            totalMagnitude++;
-        
             char dirBackToOrigin = solvedGrid[currentPosition.row, currentPosition.col];
             if (dirBackToOrigin == GridPoints.Origin)
             {
@@ -271,7 +267,7 @@ namespace GridOperations
             {
                 case GridPoints.GRID_SOLVING_DIR_BACK_TO_ORIGIN_RIGHT:
                 {
-                    ReverseAndRememberDirectionBack((currentPosition.row, currentPosition.col + 1), originToTarget, ref totalMagnitude, ref foundOrigin, solvedGrid);
+                    ReverseAndRememberDirectionBack((currentPosition.row, currentPosition.col + 1), originToTarget, ref foundOrigin, solvedGrid);
                     if (originToTarget.Count == 0 || originToTarget.Last().Direction != NavigationDirection.Left)
                     {
                         originToTarget.Add(new NavigationInstruction(NavigationDirection.Left));
@@ -288,7 +284,7 @@ namespace GridOperations
 
                 case GridPoints.GRID_SOLVING_DIR_BACK_TO_ORIGIN_DOWN:
                 {
-                    ReverseAndRememberDirectionBack((currentPosition.row + 1, currentPosition.col), originToTarget, ref totalMagnitude, ref foundOrigin, solvedGrid);
+                    ReverseAndRememberDirectionBack((currentPosition.row + 1, currentPosition.col), originToTarget, ref foundOrigin, solvedGrid);
                     if (originToTarget.Count == 0 || originToTarget.Last().Direction != NavigationDirection.Up)
                     {
                         originToTarget.Add(new NavigationInstruction(NavigationDirection.Up));
@@ -305,7 +301,7 @@ namespace GridOperations
 
                 case GridPoints.GRID_SOLVING_DIR_BACK_TO_ORIGIN_LEFT:
                 {
-                    ReverseAndRememberDirectionBack((currentPosition.row, currentPosition.col - 1), originToTarget, ref totalMagnitude, ref foundOrigin, solvedGrid);
+                    ReverseAndRememberDirectionBack((currentPosition.row, currentPosition.col - 1), originToTarget, ref foundOrigin, solvedGrid);
                     if (originToTarget.Count == 0 || originToTarget.Last().Direction != NavigationDirection.Right)
                     {
                         originToTarget.Add(new NavigationInstruction(NavigationDirection.Right));
@@ -322,7 +318,7 @@ namespace GridOperations
 
                 case GridPoints.GRID_SOLVING_DIR_BACK_TO_ORIGIN_UP:
                 {
-                    ReverseAndRememberDirectionBack((currentPosition.row - 1, currentPosition.col), originToTarget, ref totalMagnitude, ref foundOrigin, solvedGrid);
+                    ReverseAndRememberDirectionBack((currentPosition.row - 1, currentPosition.col), originToTarget, ref foundOrigin, solvedGrid);
                     if (originToTarget.Count == 0 || originToTarget.Last().Direction != NavigationDirection.Down)
                     {
                         originToTarget.Add(new NavigationInstruction(NavigationDirection.Down));

@@ -10,9 +10,9 @@ namespace GridOperations
     
         public int StepsRequired { get; }
     
-        private NavigationInstructionSet _pathTo;
-    
         private readonly char[,] _solvedGrid;
+        
+        private NavigationInstructionSet _pathTo;
 
         public NavigationInstructionSet PathTo
         {

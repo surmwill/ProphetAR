@@ -12,9 +12,11 @@ namespace GridOperations
         public (int row, int col) Origin { get; }
     
         public (int row, int col) Target { get; }
-    
-        // Non-null. If no navigation is possible, the entire instruction set will be null.
-        // If we can only navigate to where we currently stand (i.e. Origin == Target), this will be empty and non-null.
+        
+        /// <summary>
+        /// Non-null. If no navigation is possible, the entire instruction set will be null.
+        /// If we can only navigate to where we currently stand (i.e. Origin == Target), this will be empty and still non-null.
+        /// </summary>
         public List<NavigationInstruction> PathToTarget { get; }
         
         public List<(int row, int col)> PathCoordinates { get; } = new();
@@ -23,32 +25,31 @@ namespace GridOperations
 
         private readonly Dictionary<(int row, int col), int> _coordinateToStepNumber = new();
 
-        public NavigationInstructionSet((int row, int col) origin, (int row, int col) target, List<NavigationInstruction> pathToTarget) :
-            this(origin, target, pathToTarget, pathToTarget.Sum(instruction => instruction.Magnitude)) { }
-
-        public NavigationInstructionSet((int row, int col) origin, (int row, int col) target, List<NavigationInstruction> pathToTarget, int magnitude)
+        public NavigationInstructionSet((int row, int col) origin, (int row, int col) target, List<NavigationInstruction> pathToTarget)
         {
             Origin = origin;
             Target = target;
-        
             PathToTarget = pathToTarget;
-            Magnitude = magnitude;
 
             (int row, int col) pathCoordinate = origin;
             
             PathCoordinates.Add(pathCoordinate);
             _coordinateToStepNumber.Add(pathCoordinate, 0);
-
-            int stepNumber = 1;
+            
             foreach (NavigationInstruction instruction in pathToTarget)
             {
-                for (int i = 0; i < instruction.Magnitude; i++, stepNumber++)
+                for (int i = 0; i < instruction.Magnitude; i++, Magnitude++)
                 {
                     pathCoordinate = NavigationDirectionUtils.AddInstructionToTuple(pathCoordinate, instruction.Direction);
                     
                     PathCoordinates.Add(pathCoordinate);
-                    _coordinateToStepNumber.Add(pathCoordinate, stepNumber);
+                    _coordinateToStepNumber.Add(pathCoordinate, i + 1);
                 }
+            }
+
+            if (pathCoordinate != target)
+            {
+                throw new ArgumentException($"Path does not actually end at the target {target}. Ended at {pathCoordinate}");
             }
         }
 
@@ -56,7 +57,8 @@ namespace GridOperations
         {
             if (!_coordinateToStepNumber.TryGetValue(coordinate, out int stepNumber))
             {
-                throw new ArgumentException("Coordinate not contained in path");
+                Debug.LogWarning($"Coordinate {coordinate} not contained in path");
+                return -1;
             }
 
             return stepNumber;

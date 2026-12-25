@@ -152,18 +152,18 @@ namespace ProphetAR
             
             // TODO: This should not be a global slice
             // TODO: SplitOnDirectionChanges but for GridSliceNavigationInstructionSet
-            NavigationInstructionSet instructionSet = GridTransform.GetPathTo(targetCoordinates, Grid.GetExpensiveGlobalSlice());
-            if (instructionSet == null)
+            GridSliceNavigationInstructions gridSliceInstructions = GridTransform.GetPathTo(targetCoordinates, Grid.GetExpensiveGlobalSlice());
+            if (gridSliceInstructions == null)
             {
                 Debug.LogWarning($"Could not path to coordinates: {targetCoordinates}");
                 yield break;
             }
             
             // Raise movement event. Other objects can modify the movement (ex: request stops along the way) before it is performed
-            GameEventCharacterMoveData characterMoveData = new GameEventCharacterMoveData(this, instructionSet);
+            GameEventCharacterMoveData characterMoveData = new GameEventCharacterMoveData(this, gridSliceInstructions);
             Level.EventProcessor.RaiseEventWithData(new GameEventCharacterMove(characterMoveData));
 
-            List<NavigationInstructionSet> stops = instructionSet.SplitOnDirectionChanges(characterMoveData.IntermediateStops.Select(coord => coord.ToTuple()));
+            List<NavigationInstructionSet> stops = gridSliceInstructions.SplitOnDirectionChanges(characterMoveData.IntermediateStops.Select(coord => coord.ToTuple()));
             NavigationDirection? lastDirection = null;
             bool stoppedEarly = false;
             

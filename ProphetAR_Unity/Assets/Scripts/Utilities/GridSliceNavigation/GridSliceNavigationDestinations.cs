@@ -4,11 +4,11 @@ namespace ProphetAR
 {
     public class GridSliceNavigationDestinations : GridSliceNavigation
     {
-        public NavigationDestinationSet Destinations { get; }
+        public NavigationDestinationSet DestinationSet { get; }
         
-        public GridSliceNavigationDestinations(GridSlice slice, NavigationDestinationSet destinations) : base(slice)
+        public GridSliceNavigationDestinations(GridSlice slice, NavigationDestinationSet destinationSet) : base(slice)
         {
-            Destinations = destinations;
+            DestinationSet = destinationSet;
         }
     }
 }

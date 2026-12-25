@@ -42,7 +42,7 @@ namespace ProphetAR
         {
             _gridCellPainter?.Dispose();
             GridSliceNavigationDestinations attackLocations = _character.GridTransform.GetPathsFrom(int.MaxValue, _character.Grid.GetExpensiveGlobalSlice());
-            _gridCellPainter = _character.Grid.GridPainter.ShowAttackableArea(AttackRange.FromGridSliceNavigationDestinations(attackLocations, _character.Grid.GetExpensiveGlobalSlice()));
+            _gridCellPainter = _character.Grid.GridPainter.ShowAttackableArea(AttackRange.FromGridSliceNavigationDestinations(attackLocations));
         }
     }
 }

@@ -2,7 +2,7 @@
 
 namespace ProphetAR
 {
-    public class GridSliceNavigation
+    public abstract class GridSliceNavigation
     {
         public GridSlice Slice { get; }
         
@@ -11,16 +11,22 @@ namespace ProphetAR
             Slice = gridSlice;
         }
         
-        public (int row, int col) GridToDestinationSetCoords(Vector2Int gridCoords)
+        /// <summary>
+        /// Transforms global grid coordinates -> normalized grid slice coordinates 
+        /// </summary>
+        public (int row, int col) NormalizeGridCoords(Vector2Int globalGridCoords)
         {
-            (int row, int col) destinationSetCoords = (gridCoords - Slice.Origin).ToTuple();
+            (int row, int col) destinationSetCoords = (globalGridCoords - Slice.Origin).ToTuple();
             return destinationSetCoords;
         }
 
-        public Vector2Int DestinationSetToGridCoords((int row, int col) destinationSetCoords)
+        /// <summary>
+        /// Transforms normalized grid slice coordinates -> global grid coordinates
+        /// </summary>
+        public Vector2Int DenormalizeGridCoords((int row, int col) normalizedGridCoords)
         {
-            Vector2Int sliceCoords = Slice.Origin + destinationSetCoords.ToVector2Int();
-            return sliceCoords;
+            Vector2Int globalGridCoordinates = Slice.Origin + normalizedGridCoords.ToVector2Int();
+            return globalGridCoordinates;
         }
     }
 }

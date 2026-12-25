@@ -33,14 +33,14 @@ namespace ProphetAR
 
             using (Character.Grid.GridPainter.ShowMovementArea(gridSliceDestinations))
             using (new ShowARObjectSelectionUI(Character.Level, 
-                       ARObjectSelectionUIOptionDataFactory.Cancel(() => TryCancel()), 
-                       ARObjectSelectionUIOptionDataFactory.Default("Select", SelectCurrentCell)))
+                       ARObjectSelectionUIOptionFactory.Cancel(() => TryCancel()), 
+                       ARObjectSelectionUIOptionFactory.Default("Select", SelectCurrentCell)))
             {
-                NavigationDestinationSet destinationSet
+                NavigationDestinationSet destinationSet = gridSliceDestinations.DestinationSet;
                 _waitForMovementCellSelection = GridCellSelector.StartObjectSelection(
                     onHovered: OnNewGridCellHovered, 
                     getObjectFromCollision: hitTransform => hitTransform.GetComponentInParent<GridCell>(),
-                    isValidObject: gridCell => gridSliceDestinations.Destinations.Destinations.ContainsKey(gridSliceDestinations.GridToDestinationSetCoords(gridCell.Coordinates)),
+                    isValidObject: gridCell => destinationSet.Destinations.ContainsKey(gridSliceDestinations.NormalizeGridCoords(gridCell.Coordinates)),
                     onSelected: _ => StopCurrentCellHover(),
                     onCancelled: StopCurrentCellHover);
                 

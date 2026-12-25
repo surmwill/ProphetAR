@@ -10,6 +10,18 @@ namespace ProphetAR.Tests.NavigationInstructionSetSplitting
     public class NavigationInstructionSetSplittingTests
     {
         [Test]
+        public void TestSplitOnSingle()
+        {
+            List<NavigationInstruction> navigationInstructions = new List<NavigationInstruction>(new[] { navigationInstructionDown1 });
+            
+            NavigationInstructionSet navigationInstructionSet = new NavigationInstructionSet((0, 0), (1, 0), navigationInstructions);
+            List<NavigationInstructionSet> split = navigationInstructionSet.SplitOnCoordinates(new[] { (-1, -1) });
+
+            Assert.IsTrue(split.Count == 1);
+            Assert.IsTrue(split[0] == navigationInstructionSet);
+        }
+        
+        [Test]
         public void TestIndividualSplitting()
         {
             NavigationInstruction navigationInstructionDown1 = new NavigationInstruction(NavigationDirection.Down, 1);
@@ -173,6 +185,19 @@ namespace ProphetAR.Tests.NavigationInstructionSetSplitting
             NavigationInstructionSet navigationInstructionSet = new NavigationInstructionSet((0, 0), (3, 2), navigationInstructions);
             List<NavigationInstructionSet> split = navigationInstructionSet.SplitOnCoordinates(new List<(int row, int col)>());
             
+            Assert.IsTrue(split.Count == 1);
+            Assert.IsTrue(split[0] == navigationInstructionSet);
+        }
+
+        [Test]
+        public void TestSkippingOutOfRangeSplit()
+        {
+            NavigationInstruction navigationInstructionDown1 = new NavigationInstruction(NavigationDirection.Down, 1);
+            List<NavigationInstruction> navigationInstructions = new List<NavigationInstruction>(new[] { navigationInstructionDown1 });
+            
+            NavigationInstructionSet navigationInstructionSet = new NavigationInstructionSet((0, 0), (1, 0), navigationInstructions);
+            List<NavigationInstructionSet> split = navigationInstructionSet.SplitOnCoordinates(new[] { (-1, -1) });
+
             Assert.IsTrue(split.Count == 1);
             Assert.IsTrue(split[0] == navigationInstructionSet);
         }

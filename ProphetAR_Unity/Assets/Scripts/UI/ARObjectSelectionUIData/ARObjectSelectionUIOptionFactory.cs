@@ -2,7 +2,7 @@
 
 namespace ProphetAR
 {
-    public static class ARObjectSelectionUIOptionDataFactory
+    public static class ARObjectSelectionUIOptionFactory
     {
         public static string NextRandomKey => Guid.NewGuid().ToString();
         

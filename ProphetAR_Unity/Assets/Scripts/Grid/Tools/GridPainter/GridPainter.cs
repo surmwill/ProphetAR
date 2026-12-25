@@ -16,10 +16,10 @@ namespace ProphetAR
         // Movement
         public DisposableGridPainter ShowMovementArea(GridSliceNavigationDestinations gridSliceDestinations)
         {
-            NavigationDestinationSet destinationSet = gridSliceDestinations.Destinations;
+            NavigationDestinationSet destinationSet = gridSliceDestinations.DestinationSet;
             foreach (GridCell gridCell in gridSliceDestinations.Slice)
             {
-                (int row, int col) destinationSetCoords = gridSliceDestinations.GridToDestinationSetCoords(gridCell.Coordinates);
+                (int row, int col) destinationSetCoords = gridSliceDestinations.NormalizeGridCoords(gridCell.Coordinates);
                 if (destinationSet.Destinations.TryGetValue(destinationSetCoords, out NavigationDestination destination))
                 {
                     gridCell.GridCellPainter.ShowIsNavigable(true, destination.StepsRequired);

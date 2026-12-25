@@ -122,8 +122,15 @@ namespace ProphetAR
             }
 
             GridCellContent gridCellContent = gridCell.Content;
-            Transform toParent = CurrentCellPositioner == null ? gridCellContent.transform : CurrentCellPositioner.GetCellParent(gridCellContent);
-            Vector3 toLocalPosition = CurrentCellPositioner == null ? Vector3.zero : CurrentCellPositioner.GetLocalPositionInCell(gridCellContent);
+
+            Transform toParent = gridCellContent.transform;
+            Vector3 toLocalPosition = Vector3.zero;
+            
+            if (CurrentCellPositioner != null)
+            {
+                toParent = CurrentCellPositioner.GetCellParent(gridCellContent);
+                toLocalPosition = CurrentCellPositioner.GetLocalPositionInCell(gridCellContent);
+            }
             
             transform.SetParent(toParent);
             transform.localPosition = toLocalPosition;

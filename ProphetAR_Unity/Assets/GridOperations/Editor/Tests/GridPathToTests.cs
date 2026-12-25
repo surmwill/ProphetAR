@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using GridOperations;
-using GridOperations.Editor;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -38,6 +36,7 @@ namespace GridOperations.Editor
                     {
                         Assert.IsTrue(instructionSet.PathToTarget.Count == 0, "Origin is the same as target. We don't need to move");
                         Assert.IsTrue(instructionSet.PathCoordinates[0] == instructionSet.Origin);
+                        Assert.IsTrue(instructionSet.Magnitude == 0);
                     }
                     else
                     {
@@ -74,11 +73,13 @@ namespace GridOperations.Editor
                     Assert.IsTrue(gridWithPath[pathCoordinate.row, pathCoordinate.col] == GridPoints.DEBUG_PRINT_PATH);
                 }
             }
-
+            
             for (int i = 0; i < path.PathCoordinates.Count; i++)
             {
                 Assert.IsTrue(path.GetStepNumberForCoordinate(path.PathCoordinates[i]) == i);
             }
+            
+            Assert.IsTrue(path.PathCoordinates.Count - 1 == path.Magnitude);
         }
 
         public static char[,] DrawPathOnGrid(NavigationInstructionSet instructionSet, char[,] grid)

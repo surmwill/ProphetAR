@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using GridOperations;
-using UnityEngine;
 
 namespace ProphetAR
 {
@@ -13,31 +12,42 @@ namespace ProphetAR
         /// </summary>
         public static List<NavigationInstructionSet> SplitOnCoordinates(this NavigationInstructionSet instructionSet, IEnumerable<(int row, int col)> splitOn)
         {
-            List<(int row, int col)> splitOnFirstToLast = splitOn.OrderBy(instructionSet.GetStepNumberForCoordinate).Distinct().ToList();
+            List<(int row, int col)> splitOnFirstToLast = splitOn
+                .Where(instructionSet.ContainsCoordinate)
+                .OrderBy(instructionSet.GetStepNumberForCoordinate)
+                .Distinct()
+                .ToList();
 
             // Nothing to split
-            int splitIndex = GetNextSplitIndex(0);
-            if (splitIndex == -1)
+            if (!splitOnFirstToLast.Any())
             {
-                return new List<NavigationInstructionSet>(new[] { instructionSet });
+               return new List<NavigationInstructionSet>(new[] { instructionSet });
+            }
+
+            // Always end at the target
+            if (splitOnFirstToLast.Last() != instructionSet.Target)
+            {
+                splitOnFirstToLast.Add(instructionSet.Target);
             }
 
             List<NavigationInstructionSet> splitInstructionSets = new List<NavigationInstructionSet>();
             List<NavigationInstruction> currSplitInstructions = new List<NavigationInstruction>();
             
             int pathCoordinateIndex = 0;
+            int splitIndex = 0;
+            
             (int row, int col) currSplitOrigin = instructionSet.Origin;
             (int row, int col) currSplitOn = splitOnFirstToLast[splitIndex];
 
-            // Handle splitting on the origin.
-            // Usually a split involves starting from the end of the previous split and continuing on to the end of the current split. This implies a magnitude > 0.
-            // If we split on the origin, this a special case with magnitude = 0
+            // Handle splitting on the origin. Usually a split involves starting from the end of the previous split and
+            // continuing on to the end of the current split. This implies a magnitude >= 1. If we split on the origin, this
+            // a special case with magnitude = 0
             if (currSplitOn == instructionSet.Origin)
             {
                 splitInstructionSets.Add(new NavigationInstructionSet(instructionSet.Origin, instructionSet.Origin, new List<NavigationInstruction>()));
-                
-                splitIndex = GetNextSplitIndex(splitIndex + 1);
-                if (splitIndex == -1)
+                splitIndex++;
+
+                if (splitIndex > splitOnFirstToLast.Count)
                 {
                     return splitInstructionSets;
                 }
@@ -62,6 +72,8 @@ namespace ProphetAR
                         currSplitInstructions.Add(new NavigationInstruction(currDirection, currMagnitude - lastDirectionSplitMagnitude)); 
                         splitInstructionSets.Add(new NavigationInstructionSet(currSplitOrigin, currSplitOn, currSplitInstructions));
                         
+                        
+                        
                         // Nothing left for splitting
                         splitIndex = GetNextSplitIndex(splitIndex + 1);
                         if (splitIndex == -1)
@@ -84,25 +96,12 @@ namespace ProphetAR
                     break;
                 }
                 
-                // Changed of direction
+                // Change of direction
                 int remainingSplitMagnitude = instruction.Magnitude - lastDirectionSplitMagnitude;
                 if (remainingSplitMagnitude > 0)
                 {
                     currSplitInstructions.Add(new NavigationInstruction(currDirection, remainingSplitMagnitude));   
                 }
-            }
-
-            int GetNextSplitIndex(int startAtIndex)
-            {
-                for (int i = startAtIndex; i < splitOnFirstToLast.Count; i++)
-                {
-                    if (instructionSet.ContainsCoordinate(splitOnFirstToLast[i]))
-                    {
-                        return i;
-                    }
-                }
-
-                return -1;
             }
 
             return splitInstructionSets;

@@ -6,13 +6,20 @@ namespace ProphetAR
 {
     public class GameEventCharacterMoveData
     {
-        public List<Vector2Int> IntermediateStops { get; } = new();
+        public IEnumerable<Vector2Int> IntermediateStops => _intermediateStops;
         
         public Character Character { get; }
         
-        public NavigationInstructionSet NavigationInstructions { get; }
+        public GridSliceNavigationInstructions NavigationInstructions { get; }
 
-        public GameEventCharacterMoveData(Character character, NavigationInstructionSet navigationInstructions)
+        private readonly List<Vector2Int> _intermediateStops = new();
+        
+        public void AddStop(Vector2Int gridCoords)
+        {
+            _intermediateStops.Add(gridCoords);
+        }
+
+        public GameEventCharacterMoveData(Character character, GridSliceNavigationInstructions navigationInstructions)
         {
             Character = character;
             NavigationInstructions = navigationInstructions;
