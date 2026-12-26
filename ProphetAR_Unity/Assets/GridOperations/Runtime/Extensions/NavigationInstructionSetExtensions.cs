@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using GridOperations;
 
@@ -19,7 +20,7 @@ namespace ProphetAR
                 .ToList();
 
             // Always end at the target
-            if (splitOnFirstToLast.Last() != instructionSet.Target)
+            if (!splitOnFirstToLast.Any() || splitOnFirstToLast.Last() != instructionSet.Target)
             {
                 splitOnFirstToLast.Add(instructionSet.Target);
             }
@@ -46,37 +47,52 @@ namespace ProphetAR
                     return splitInstructionSets;
                 }
                 
-                currSplitOn = splitOnFirstToLast[splitIndex];
                 currSplitOrigin = instructionSet.Origin;
+                currSplitOn = splitOnFirstToLast[splitIndex];
             }
             
-            // Walk through the navigation, splitting on each given coordinate
+            // Walk through the navigation, checking for a split on each given coordinate
             foreach (NavigationInstruction instruction in instructionSet.PathToTarget)
             {
                 NavigationInstruction.NavigationDirection currDirection = instruction.Direction;
                 
-                int lastDirectionSplitMagnitude = 0;     
-                for (int currMagnitude = 1; currMagnitude <= instruction.Magnitude; currMagnitude++)
+                int lastDirectionSplitMagnitude = 0;
+                int currMagnitude = 1;
+                
+                for (currMagnitude = 1; currMagnitude <= instruction.Magnitude; currMagnitude++)
                 {
                     pathCoordinateIndex++;
                     (int row, int col) pathCoordinates = instructionSet.PathCoordinates[pathCoordinateIndex];
                     
-                    // Found split. Create a new instruction set for getting to that split
+                    // Splitting in the middle of the current direction
                     if (pathCoordinates == currSplitOn)
                     {
                         currSplitInstructions.Add(new NavigationInstruction(currDirection, currMagnitude - lastDirectionSplitMagnitude)); 
                         splitInstructionSets.Add(new NavigationInstructionSet(currSplitOrigin, currSplitOn, currSplitInstructions));
 
+                        // No more splits
                         splitIndex++;
                         if (splitIndex >= splitOnFirstToLast.Count)
                         {
-                            break;
+                            return splitInstructionSets;
                         }
+
+                        currSplitOrigin = currSplitOn;
+                        currSplitOn = splitOnFirstToLast[splitIndex];
+                        
+                        lastDirectionSplitMagnitude = currMagnitude;
+                        currSplitInstructions = new List<NavigationInstruction>();
                     }
+                }
+                
+                // Add the remaining part of the current direction
+                if (instruction.Magnitude - lastDirectionSplitMagnitude > 0)
+                {
+                    currSplitInstructions.Add(new NavigationInstruction(currDirection, instruction.Magnitude - lastDirectionSplitMagnitude));   
                 }
             }
 
-            return splitInstructionSets;
+            throw new InvalidOperationException("We should have split on the last coordinate and returned before reaching here");
         }
 
         /// <summary>

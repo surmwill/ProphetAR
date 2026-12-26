@@ -49,7 +49,7 @@ namespace GridOperations
 
             if (pathCoordinate != target)
             {
-                throw new ArgumentException($"Path does not actually end at the target {target}. Ended at {pathCoordinate}");
+                throw new ArgumentException($"Path does not actually end at the target {target}. Ended at {pathCoordinate}. Path: {ListPathCoordinatesString()}");
             }
         }
 
