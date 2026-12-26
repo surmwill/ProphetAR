@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using GridOperations;
 using NUnit.Framework;
 using UnityEngine;
@@ -10,29 +11,14 @@ namespace ProphetAR.Tests.NavigationInstructionSetSplitting
     public class NavigationInstructionSetSplittingTests
     {
         [Test]
-        public void TestSplitOnSingle()
-        {
-            List<NavigationInstruction> navigationInstructions = new List<NavigationInstruction>(new[] { navigationInstructionDown1 });
-            
-            NavigationInstructionSet navigationInstructionSet = new NavigationInstructionSet((0, 0), (1, 0), navigationInstructions);
-            List<NavigationInstructionSet> split = navigationInstructionSet.SplitOnCoordinates(new[] { (-1, -1) });
-
-            Assert.IsTrue(split.Count == 1);
-            Assert.IsTrue(split[0] == navigationInstructionSet);
-        }
-        
-        [Test]
         public void TestIndividualSplitting()
         {
-            NavigationInstruction navigationInstructionDown1 = new NavigationInstruction(NavigationDirection.Down, 1);
-            NavigationInstruction navigationInstructionRight = new NavigationInstruction(NavigationDirection.Right, 2);
-            NavigationInstruction navigationInstructionDown2 = new NavigationInstruction(NavigationDirection.Down, 2);
-            
+            // (0, 0) -> (1, 0) -> (1, 1) -> (1, 2) -> (2, 2)
             List<NavigationInstruction> navigationInstructions = new List<NavigationInstruction>(new[]
             {
-                navigationInstructionDown1,
-                navigationInstructionRight,
-                navigationInstructionDown2,
+                new NavigationInstruction(NavigationDirection.Down, 1),
+                new NavigationInstruction(NavigationDirection.Right, 2),
+                new NavigationInstruction(NavigationDirection.Down, 2),
             });
 
             NavigationInstructionSet navigationInstructionSet = new NavigationInstructionSet((0, 0), (1, 2), navigationInstructions);
@@ -74,25 +60,25 @@ namespace ProphetAR.Tests.NavigationInstructionSetSplitting
         }
         
         [Test]
-        public void TestSplitting()
+        public void TestSplittingNormalCase()
         {
-            NavigationInstruction navigationInstructionDown1 = new NavigationInstruction(NavigationDirection.Down, 1);
-            NavigationInstruction navigationInstructionRight = new NavigationInstruction(NavigationDirection.Right, 2);
-            NavigationInstruction navigationInstructionDown2 = new NavigationInstruction(NavigationDirection.Down, 2);
-
+            // (0, 0) -> (1, 0) -> (1, 1) -> (1, 2) -> (2, 2) -> (2, 3) -> (3, 3)
             List<NavigationInstruction> navigationInstructions = new List<NavigationInstruction>(new[]
             {
-                navigationInstructionDown1,
-                navigationInstructionRight,
-                navigationInstructionDown2
+                new NavigationInstruction(NavigationDirection.Down, 1),
+                new NavigationInstruction(NavigationDirection.Right, 2),
+                new NavigationInstruction(NavigationDirection.Down, 2),
+                new NavigationInstruction(NavigationDirection.Right, 1),
+                new NavigationInstruction(NavigationDirection.Down, 1),
             });
 
             NavigationInstructionSet navigationInstructionSet = new NavigationInstructionSet((0, 0), (3, 2), navigationInstructions);
             
             List<NavigationInstructionSet> split = navigationInstructionSet.SplitOnCoordinates(new List<(int, int)> { (1, 0), (2, 2) });
-            Assert.IsTrue(split.Count == 2);
+            Assert.IsTrue(split.Count == 3);
 
-            // Split at (1, 0): origin -> the end of first step of the path
+            // Split at (1, 0)
+            // First split is (0, 0) -> (1, 0)
             NavigationInstructionSet setOne = split[0];
             
             Assert.IsTrue(setOne.Origin == (0, 0));
@@ -100,10 +86,12 @@ namespace ProphetAR.Tests.NavigationInstructionSetSplitting
             Assert.IsTrue(setOne.PathCoordinates.Count == 2);
             
             Assert.IsTrue(setOne.PathToTarget.Count == 1);
+            
             Assert.IsTrue(setOne.PathToTarget[0].Direction == NavigationDirection.Down);
             Assert.IsTrue(setOne.PathToTarget[0].Magnitude == 1);
             
-            // Split at (2, 2): the start of the second step of the path -> one off the end of the path
+            // Split at (2, 2)
+            // Second split is (1, 0) -> (1, 1) -> (1, 2) -> (2, 2)
             NavigationInstructionSet setTwo = split[1];
             
             Assert.IsTrue(setTwo.Origin == (1, 0), setTwo.Origin.ToString());
@@ -111,25 +99,37 @@ namespace ProphetAR.Tests.NavigationInstructionSetSplitting
             Assert.IsTrue(setTwo.PathCoordinates.Count == 4, setTwo.PathCoordinates.Count.ToString());
             
             Assert.IsTrue(setTwo.PathToTarget.Count == 2, setTwo.PathToTarget.Count.ToString());
+            
             Assert.IsTrue(setTwo.PathToTarget[0].Direction == NavigationDirection.Right);
             Assert.IsTrue(setTwo.PathToTarget[0].Magnitude == 2);
             
             Assert.IsTrue(setTwo.PathToTarget[1].Direction == NavigationDirection.Down);
             Assert.IsTrue(setTwo.PathToTarget[1].Magnitude == 1);
+            
+            // Leftover split is (2, 2) -> (2, 3) -> (3, 3)
+            NavigationInstructionSet setThree = split[2];
+            
+            Assert.IsTrue(setThree.Target == (3, 3), setThree.Target.ToString());
+            Assert.IsTrue(setThree.PathCoordinates.Count == 3, setThree.PathCoordinates.Count.ToString());
+            
+            Assert.IsTrue(setThree.PathToTarget.Count == 2, setThree.PathToTarget.Count.ToString());
+            
+            Assert.IsTrue(setThree.PathToTarget[0].Direction == NavigationDirection.Right);
+            Assert.IsTrue(setThree.PathToTarget[0].Magnitude == 1);
+            
+            Assert.IsTrue(setThree.PathToTarget[1].Direction == NavigationDirection.Down);
+            Assert.IsTrue(setThree.PathToTarget[1].Magnitude == 1);
         }
         
         [Test]
         public void TestSplittingOnDirections()
         {
-            NavigationInstruction navigationInstructionDown1 = new NavigationInstruction(NavigationDirection.Down, 1);
-            NavigationInstruction navigationInstructionRight = new NavigationInstruction(NavigationDirection.Right, 2);
-            NavigationInstruction navigationInstructionDown2 = new NavigationInstruction(NavigationDirection.Down, 2);
-
+            // (0, 0) -> (1, 0) -> (1, 1) -> (1, 2) -> (2, 2)
             List<NavigationInstruction> navigationInstructions = new List<NavigationInstruction>(new[]
             {
-                navigationInstructionDown1,
-                navigationInstructionRight,
-                navigationInstructionDown2
+                new NavigationInstruction(NavigationDirection.Down, 1),
+                new NavigationInstruction(NavigationDirection.Right, 2),
+                new NavigationInstruction(NavigationDirection.Down, 2),
             });
 
             NavigationInstructionSet navigationInstructionSet = new NavigationInstructionSet((0, 0), (3, 2), navigationInstructions);
@@ -137,14 +137,20 @@ namespace ProphetAR.Tests.NavigationInstructionSetSplitting
             List<NavigationInstructionSet> split = navigationInstructionSet.SplitOnDirectionChanges();
             Assert.IsTrue(split.Count == 3);
             
+            // Moving right. Split at (1, 0) 
+            // (0, 0) -> (1, 0)
             NavigationInstructionSet setOne = split[0];
             Assert.IsTrue(setOne.Origin == (0, 0));
             Assert.IsTrue(setOne.Target == (1, 0));
             
+            // Moving down. Split at (1, 2)
+            // (1, 0) -> (1, 2)
             NavigationInstructionSet setTwo = split[1];
             Assert.IsTrue(setTwo.Origin == (1, 0));
             Assert.IsTrue(setTwo.Target == (1, 2));
             
+            // Moving right. Split at (2, 2)
+            // (1, 2) -> (2, 2)
             NavigationInstructionSet setThree = split[2];
             Assert.IsTrue(setThree.Origin == (1, 2));
             Assert.IsTrue(setThree.Target == (3, 2));
@@ -153,6 +159,7 @@ namespace ProphetAR.Tests.NavigationInstructionSetSplitting
         [Test]
         public void TestSplitOnEmptyInstructions()
         {
+            // No movement, staying at origin
             NavigationInstructionSet navigationInstructionSet = new NavigationInstructionSet((0, 0), (0, 0), new List<NavigationInstruction>());
             
             List<NavigationInstructionSet> split = navigationInstructionSet.SplitOnCoordinates(new List<(int, int)> { (0, 0) });
@@ -171,35 +178,41 @@ namespace ProphetAR.Tests.NavigationInstructionSetSplitting
         [Test]
         public void TestEmptySplitOn()
         {
-            NavigationInstruction navigationInstructionDown1 = new NavigationInstruction(NavigationDirection.Down, 1);
-            NavigationInstruction navigationInstructionRight = new NavigationInstruction(NavigationDirection.Right, 2);
-            NavigationInstruction navigationInstructionDown2 = new NavigationInstruction(NavigationDirection.Down, 2);
-
+            // (0, 0) -> (1, 0) -> (1, 1) -> (1, 2) -> (2, 2)
             List<NavigationInstruction> navigationInstructions = new List<NavigationInstruction>(new[]
             {
-                navigationInstructionDown1,
-                navigationInstructionRight,
-                navigationInstructionDown2
+                new NavigationInstruction(NavigationDirection.Down, 1),
+                new NavigationInstruction(NavigationDirection.Right, 2),
+                new NavigationInstruction(NavigationDirection.Down, 2),
             });
 
             NavigationInstructionSet navigationInstructionSet = new NavigationInstructionSet((0, 0), (3, 2), navigationInstructions);
             List<NavigationInstructionSet> split = navigationInstructionSet.SplitOnCoordinates(new List<(int row, int col)>());
             
             Assert.IsTrue(split.Count == 1);
-            Assert.IsTrue(split[0] == navigationInstructionSet);
+
+            NavigationInstructionSet splitNavigationInstructionSet = split.First();
+            Assert.IsTrue(navigationInstructionSet.Origin == splitNavigationInstructionSet.Origin);
+            Assert.IsTrue(navigationInstructionSet.Target == splitNavigationInstructionSet.Target);
+            Assert.IsTrue(navigationInstructionSet.Magnitude == splitNavigationInstructionSet.Magnitude);
         }
 
         [Test]
         public void TestSkippingOutOfRangeSplit()
         {
-            NavigationInstruction navigationInstructionDown1 = new NavigationInstruction(NavigationDirection.Down, 1);
-            List<NavigationInstruction> navigationInstructions = new List<NavigationInstruction>(new[] { navigationInstructionDown1 });
+            // (0, 0) -> (1, 0)
+            NavigationInstruction navigationInstructionDown = new NavigationInstruction(NavigationDirection.Down, 1);
+            List<NavigationInstruction> navigationInstructions = new List<NavigationInstruction>(new[] { navigationInstructionDown });
             
             NavigationInstructionSet navigationInstructionSet = new NavigationInstructionSet((0, 0), (1, 0), navigationInstructions);
             List<NavigationInstructionSet> split = navigationInstructionSet.SplitOnCoordinates(new[] { (-1, -1) });
 
             Assert.IsTrue(split.Count == 1);
-            Assert.IsTrue(split[0] == navigationInstructionSet);
+            
+            NavigationInstructionSet splitNavigationInstructionSet = split.First();
+            Assert.IsTrue(navigationInstructionSet.Origin == splitNavigationInstructionSet.Origin);
+            Assert.IsTrue(navigationInstructionSet.Target == splitNavigationInstructionSet.Target);
+            Assert.IsTrue(navigationInstructionSet.Magnitude == splitNavigationInstructionSet.Magnitude);
         }
     }
 }

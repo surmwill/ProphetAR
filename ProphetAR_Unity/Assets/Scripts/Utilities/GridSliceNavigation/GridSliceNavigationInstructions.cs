@@ -12,13 +12,12 @@ namespace ProphetAR
         public GridSliceNavigationInstructions(GridSlice gridSlice, NavigationInstructionSet instructionSet) : base(gridSlice)
         {
             InstructionSet = instructionSet;
-            InstructionSet.SplitO
         }
 
         public List<NavigationInstructionSet> SplitOn(IEnumerable<Vector2Int> splitOn)
         {
-            InstructionSet = InstructionSet.SplitOnCoordinates(splitOn.Select(NormalizeGridCoords)).ToList();
-            
+            // InstructionSet = InstructionSet.SplitOnCoordinates(splitOn.Select(NormalizeGridCoords)).ToList();
+            return null;
         }
     }
 }

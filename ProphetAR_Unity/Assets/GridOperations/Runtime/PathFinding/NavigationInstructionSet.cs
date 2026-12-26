@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -38,12 +37,13 @@ namespace GridOperations
             
             foreach (NavigationInstruction instruction in pathToTarget)
             {
-                for (int i = 0; i < instruction.Magnitude; i++, Magnitude++)
+                for (int i = 0; i < instruction.Magnitude; i++)
                 {
                     pathCoordinate = NavigationDirectionUtils.AddInstructionToTuple(pathCoordinate, instruction.Direction);
+                    Magnitude++;
                     
                     PathCoordinates.Add(pathCoordinate);
-                    _coordinateToStepNumber.Add(pathCoordinate, i + 1);
+                    _coordinateToStepNumber.Add(pathCoordinate, Magnitude);
                 }
             }
 
@@ -84,8 +84,7 @@ namespace GridOperations
 
         public string ListPathCoordinatesString()
         {
-            return PathCoordinates.Aggregate(string.Empty, (current, coordinates) 
-                => $"({coordinates.row},{coordinates.col})" + (current != string.Empty ? " -> " : string.Empty) + current);
+            return string.Join(" -> ", PathCoordinates);
         }   
 
         public IEnumerator<NavigationInstruction> GetEnumerator()

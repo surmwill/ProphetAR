@@ -76,7 +76,9 @@ namespace GridOperations.Editor
             
             for (int i = 0; i < path.PathCoordinates.Count; i++)
             {
-                Assert.IsTrue(path.GetStepNumberForCoordinate(path.PathCoordinates[i]) == i);
+                int stepNumberForCoordinate = path.GetStepNumberForCoordinate(path.PathCoordinates[i]);
+                Debug.Log(stepNumberForCoordinate + " " + path.PathCoordinates[i]);
+                Assert.IsTrue(stepNumberForCoordinate == i, $"{i} : {stepNumberForCoordinate}");
             }
             
             Assert.IsTrue(path.PathCoordinates.Count - 1 == path.Magnitude);

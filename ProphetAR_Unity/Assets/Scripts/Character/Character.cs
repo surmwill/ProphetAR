@@ -163,7 +163,7 @@ namespace ProphetAR
             GameEventCharacterMoveData characterMoveData = new GameEventCharacterMoveData(this, gridSliceInstructions);
             Level.EventProcessor.RaiseEventWithData(new GameEventCharacterMove(characterMoveData));
 
-            List<NavigationInstructionSet> stops = gridSliceInstructions.SplitOnDirectionChanges(characterMoveData.IntermediateStops.Select(coord => coord.ToTuple()));
+            List<NavigationInstructionSet> stops = null; // gridSliceInstructions.SplitOnDirectionChanges(characterMoveData.IntermediateStops.Select(coord => coord.ToTuple()));
             NavigationDirection? lastDirection = null;
             bool stoppedEarly = false;
             

@@ -18,12 +18,6 @@ namespace ProphetAR
                 .Distinct()
                 .ToList();
 
-            // Nothing to split
-            if (!splitOnFirstToLast.Any())
-            {
-               return new List<NavigationInstructionSet>(new[] { instructionSet });
-            }
-
             // Always end at the target
             if (splitOnFirstToLast.Last() != instructionSet.Target)
             {
@@ -47,7 +41,7 @@ namespace ProphetAR
                 splitInstructionSets.Add(new NavigationInstructionSet(instructionSet.Origin, instructionSet.Origin, new List<NavigationInstruction>()));
                 splitIndex++;
 
-                if (splitIndex > splitOnFirstToLast.Count)
+                if (splitIndex >= splitOnFirstToLast.Count)
                 {
                     return splitInstructionSets;
                 }
@@ -56,6 +50,7 @@ namespace ProphetAR
                 currSplitOrigin = instructionSet.Origin;
             }
             
+            // Walk through the navigation, splitting on each given coordinate
             foreach (NavigationInstruction instruction in instructionSet.PathToTarget)
             {
                 NavigationInstruction.NavigationDirection currDirection = instruction.Direction;
@@ -71,36 +66,13 @@ namespace ProphetAR
                     {
                         currSplitInstructions.Add(new NavigationInstruction(currDirection, currMagnitude - lastDirectionSplitMagnitude)); 
                         splitInstructionSets.Add(new NavigationInstructionSet(currSplitOrigin, currSplitOn, currSplitInstructions));
-                        
-                        
-                        
-                        // Nothing left for splitting
-                        splitIndex = GetNextSplitIndex(splitIndex + 1);
-                        if (splitIndex == -1)
+
+                        splitIndex++;
+                        if (splitIndex >= splitOnFirstToLast.Count)
                         {
                             break;
                         }
-                        
-                        lastDirectionSplitMagnitude = currMagnitude;
-                        
-                        currSplitOn = splitOnFirstToLast[splitIndex];
-                        currSplitOrigin = pathCoordinates;
-
-                        currSplitInstructions = new List<NavigationInstruction>();
                     }
-                }
-
-                // Nothing left for splitting
-                if (splitIndex == -1)
-                {
-                    break;
-                }
-                
-                // Change of direction
-                int remainingSplitMagnitude = instruction.Magnitude - lastDirectionSplitMagnitude;
-                if (remainingSplitMagnitude > 0)
-                {
-                    currSplitInstructions.Add(new NavigationInstruction(currDirection, remainingSplitMagnitude));   
                 }
             }
 
@@ -109,7 +81,7 @@ namespace ProphetAR
 
         /// <summary>
         /// Breaks the instruction set up into segments which only go in a single direction.
-        /// Note the end of the previous segment forms the start of the next. Therefore the segments overlap and can be joined together 
+        /// Note the end of the previous segment forms the start of the next. Therefore, the segments overlap and can be joined together 
         /// </summary>
         public static List<NavigationInstructionSet> SplitOnDirectionChanges(this NavigationInstructionSet instructionSet, IEnumerable<(int row, int col)> alsoSplitOn = null)
         {
