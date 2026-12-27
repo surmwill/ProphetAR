@@ -4,38 +4,27 @@ using UnityEngine;
 
 namespace ProphetAR
 {
-    public class GameEventMessenger<TData>
+    public class GameEventMessengerWithoutData
     {
-        public const int HighPriority = 0;
-        public const int DefaultPriority = 500;
-        public const int LowPriority = 1000;
-
         private const int DefaultListenerCapacity = 100;
         private const int DefaultPendingCallCapacity = 5;
-        
-        private readonly List<ListenerSlot> _listenerSlots;
-        private readonly Dictionary<Action<TData>, int> _callbackByIndex;
-        private readonly Queue<PendingCall> _pendingCalls;
+
+        private readonly List<ListenerSlot> _listenerSlots = new(DefaultListenerCapacity);
+        private readonly Dictionary<Action, int> _callbackByIndex = new(DefaultListenerCapacity);
+        private readonly Queue<PendingCall> _pendingCalls = new(DefaultPendingCallCapacity);
 
         private long _sequence;
         private bool _dirty;
         private bool _isInvoking;
 
-        public GameEventMessenger(int listenerCapacity = DefaultListenerCapacity, int pendingCallCapacity = DefaultPendingCallCapacity)
-        {
-            _listenerSlots = new List<ListenerSlot>(listenerCapacity);
-            _callbackByIndex = new Dictionary<Action<TData>, int>(listenerCapacity);
-            _pendingCalls = new Queue<PendingCall>(pendingCallCapacity);
-        }
-        
-        public void AddListener(Action<TData> callback, int priority = DefaultPriority)
+        public void AddListener(Action callback, int priority)
         {
             if (_isInvoking)
             {
                 _pendingCalls.Enqueue(new PendingCall(true, callback, priority));
                 return;
             }
-            
+
             if (callback == null)
             {
                 Debug.LogWarning("Adding null callback. Skipping");
@@ -47,21 +36,21 @@ namespace ProphetAR
                 Debug.LogWarning("Callback already exists. Skipping");
                 return;
             }
-            
+
             int index = _listenerSlots.Count;
             _listenerSlots.Add(new ListenerSlot(callback, priority, _sequence++));
             _callbackByIndex[callback] = index;
             _dirty = true;
         }
 
-        public void RemoveListener(Action<TData> callback)
+        public void RemoveListener(Action callback)
         {
             if (_isInvoking)
             {
                 _pendingCalls.Enqueue(new PendingCall(false, callback));
                 return;
             }
-            
+
             if (callback == null)
             {
                 Debug.LogWarning("Removing null callback. Skipping");
@@ -81,16 +70,16 @@ namespace ProphetAR
                 _listenerSlots[index] = lastListener;
                 _callbackByIndex[lastListener.Callback] = index;
             }
-            
+
             _listenerSlots.RemoveAt(lastIndex);
             _dirty = true;
         }
 
-        public void Invoke(TData data)
+        public void Invoke()
         {
             // Invocation
             _isInvoking = true;
-            
+
             if (_dirty)
             {
                 _listenerSlots.Sort((l1, l2) =>
@@ -98,7 +87,7 @@ namespace ProphetAR
                     int p = l1.Priority.CompareTo(l2.Priority);
                     return p != 0 ? p : l1.Sequence.CompareTo(l2.Sequence);
                 });
-                
+
                 _callbackByIndex.Clear();
                 for (int i = 0; i < _listenerSlots.Count; i++)
                 {
@@ -107,20 +96,20 @@ namespace ProphetAR
 
                 _dirty = false;
             }
-            
+
             foreach (ListenerSlot listenerSlot in _listenerSlots)
             {
                 try
                 {
-                    listenerSlot.Callback?.Invoke(data);
+                    listenerSlot.Callback?.Invoke();
                 }
                 catch (Exception e)
                 {
                     Debug.LogException(e);
                 }
             }
-            
-            _isInvoking = false;   
+
+            _isInvoking = false;
 
             // Flush pending calls
             while (_pendingCalls.Count > 0)
@@ -140,12 +129,12 @@ namespace ProphetAR
         private struct PendingCall
         {
             public bool IsAddListenerCall { get; }
-            
-            public Action<TData> Callback { get; }
-            
+
+            public Action Callback { get; }
+
             public int AddListenerPriority { get; }
 
-            public PendingCall(bool isAddListenerCall, Action<TData> callback, int? addListenerPriority = null)
+            public PendingCall(bool isAddListenerCall, Action callback, int? addListenerPriority = null)
             {
                 Callback = callback;
                 AddListenerPriority = addListenerPriority ?? 0;
@@ -156,12 +145,12 @@ namespace ProphetAR
         private struct ListenerSlot
         {
             public int Priority { get; }
-            
-            public long Sequence { get; }
-            
-            public Action<TData> Callback { get; }
 
-            public ListenerSlot(Action<TData> callback, int priority, long sequence)
+            public long Sequence { get; }
+
+            public Action Callback { get; }
+
+            public ListenerSlot(Action callback, int priority, long sequence)
             {
                 Priority = priority;
                 Sequence = sequence;
