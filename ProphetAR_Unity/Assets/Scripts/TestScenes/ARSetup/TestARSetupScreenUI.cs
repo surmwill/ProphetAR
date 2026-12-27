@@ -1,4 +1,5 @@
 using System;
+using GameEvents;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -6,7 +7,7 @@ using UnityEngine.UI;
 
 namespace ProphetAR
 {
-    public class TestARSetupScreenUI : MonoBehaviour, IGameEventOnReanchorListener, ILevelLifecycleListener
+    public class TestARSetupScreenUI : MonoBehaviour, ILevelLifecycleListener
     {
         [SerializeField]
         private Button _placeGroundPlaneButton = null;
@@ -87,9 +88,9 @@ namespace ProphetAR
 
             Level.UnregisterLevelLifecycleListener(this);
         }
-
-        // Re-anchor event
-        void IGameEventWithoutDataListener<IGameEventOnReanchorListener>.OnEvent()
+        
+        [GameEventListener(GameEventNames.GE_OnReanchor)]
+        private void OnReanchor()
         {
             gameObject.SetActive(true);
             ResetScanRoom();
@@ -99,7 +100,7 @@ namespace ProphetAR
         {
             if (lifecycleState == LevelLifecycleState.Initialized)
             {
-                currLevel.EventProcessor.AddListenerWithoutData<IGameEventOnReanchorListener>(this);
+                currLevel.EventProcessor.AddListener(GameEventNames.GE_OnReanchor, OnReanchor);
             }
         }
     }
