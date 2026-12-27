@@ -1,12 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using GameEvents;
 using UnityEngine;
 
 namespace ProphetAR
 {
-    public class TestTurnScreenARObjectSelectionToolbarUI : MonoBehaviour, 
-        IGameEventShowARObjectSelectionUIListener, 
-        IGameEventHideARObjectSelectionUIListener
+    public class TestTurnScreenARObjectSelectionToolbarUI : MonoBehaviour
     {
         [SerializeField]
         private TestTurnScreenUI _testTurnScreenUI = null;
@@ -28,18 +27,19 @@ namespace ProphetAR
         {
             if (bind)
             {
-                Level.Current.EventProcessor.AddListenerWithData<IGameEventShowARObjectSelectionUIListener, GameEventShowARObjectSelectionUIOptionsData>(this);
-                Level.Current.EventProcessor.AddListenerWithoutData<IGameEventHideARObjectSelectionUIListener>(this);
+                Level.Current.EventProcessor.AddListener<GE_ShowARObjectSelectionUIOptionsData>(GameEventNames.OnShowARObjectSelectionUI, OnShowARObjectSelectionUI);
+                Level.Current.EventProcessor.AddListener(GameEventNames.OnHideARObjectSelectionUI, OnHideARObjectSelectionUI);
             }
             else
             {
-                Level.Current.EventProcessor.RemoveListenerWithData<IGameEventShowARObjectSelectionUIListener, GameEventShowARObjectSelectionUIOptionsData>(this);
-                Level.Current.EventProcessor.RemoveListenerWithoutData<IGameEventHideARObjectSelectionUIListener>(this);
+                Level.Current.EventProcessor.RemoveListener<GE_ShowARObjectSelectionUIOptionsData>(GameEventNames.OnShowARObjectSelectionUI, OnShowARObjectSelectionUI);
+                Level.Current.EventProcessor.RemoveListener(GameEventNames.OnHideARObjectSelectionUI, OnHideARObjectSelectionUI);
             }
         }
 
         // Selection started
-        void IGameEventWithTypedDataListener<IGameEventShowARObjectSelectionUIListener, GameEventShowARObjectSelectionUIOptionsData>.OnEvent(GameEventShowARObjectSelectionUIOptionsData data)
+        [GameEventListener(GameEventNames.OnShowARObjectSelectionUI)]
+        private void OnShowARObjectSelectionUI(GE_ShowARObjectSelectionUIOptionsData data)
         {
             bool foundCancel = false;
 
@@ -60,7 +60,8 @@ namespace ProphetAR
         }
 
         // Selection completed or cancelled
-        void IGameEventWithoutDataListener<IGameEventHideARObjectSelectionUIListener>.OnEvent()
+        [GameEventListener(GameEventNames.OnHideARObjectSelectionUI)]
+        private void OnHideARObjectSelectionUI()
         {
             Clear();
         }

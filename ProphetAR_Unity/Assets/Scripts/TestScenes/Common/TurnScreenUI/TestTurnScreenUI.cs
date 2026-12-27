@@ -97,12 +97,12 @@ namespace ProphetAR
         {
             if (bind)
             {
-                Level.Current.EventProcessor.AddListenerWithData<IGameEventShowARObjectSelectionUIListener, GameEventShowARObjectSelectionUIOptionsData>(this);
+                Level.Current.EventProcessor.AddListenerWithData<IGameEventShowARObjectSelectionUIListener, GE_ShowARObjectSelectionUIOptionsData>(this);
                 Level.Current.EventProcessor.AddListenerWithoutData<IGameEventHideARObjectSelectionUIListener>(this);
             }
             else
             {
-                Level.Current.EventProcessor.RemoveListenerWithData<IGameEventShowARObjectSelectionUIListener, GameEventShowARObjectSelectionUIOptionsData>(this);
+                Level.Current.EventProcessor.RemoveListenerWithData<IGameEventShowARObjectSelectionUIListener, GE_ShowARObjectSelectionUIOptionsData>(this);
                 Level.Current.EventProcessor.RemoveListenerWithoutData<IGameEventHideARObjectSelectionUIListener>(this);
             }
             
@@ -127,7 +127,7 @@ namespace ProphetAR
         }
 
         // Show AR object selection UI
-        void IGameEventWithTypedDataListener<IGameEventShowARObjectSelectionUIListener, GameEventShowARObjectSelectionUIOptionsData>.OnEvent(GameEventShowARObjectSelectionUIOptionsData data)
+        void IGameEventWithTypedDataListener<IGameEventShowARObjectSelectionUIListener, GE_ShowARObjectSelectionUIOptionsData>.OnEvent(GE_ShowARObjectSelectionUIOptionsData data)
         {
             ShowARObjectSelectionToolbar(true);
         }

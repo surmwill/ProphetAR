@@ -16,7 +16,7 @@ namespace ProphetAR
         {
             Level = level;
             level.EventProcessor.RaiseEventWithData(new GameEventShowARObjectSelectionUI(
-                new GameEventShowARObjectSelectionUIOptionsData(options)));
+                new GE_ShowARObjectSelectionUIOptionsData(options)));
         }
         
         public void Dispose()
