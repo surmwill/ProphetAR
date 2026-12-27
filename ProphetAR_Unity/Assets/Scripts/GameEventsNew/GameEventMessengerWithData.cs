@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-using static GameEventsNew.GameEventProcessorNew;
-
 namespace ProphetAR
 {
     public class GameEventMessengerWithData<TData>
