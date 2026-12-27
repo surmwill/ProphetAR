@@ -27,18 +27,18 @@ namespace ProphetAR
         {
             if (bind)
             {
-                Level.Current.EventProcessor.AddListener<GE_ShowARObjectSelectionUIOptionsData>(GameEventNames.OnShowARObjectSelectionUI, OnShowARObjectSelectionUI);
-                Level.Current.EventProcessor.AddListener(GameEventNames.OnHideARObjectSelectionUI, OnHideARObjectSelectionUI);
+                Level.Current.EventProcessor.AddListener<GE_ShowARObjectSelectionUIOptionsData>(GameEventNames.GE_OnShowARObjectSelectionUI, OnShowARObjectSelectionUI);
+                Level.Current.EventProcessor.AddListener(GameEventNames.GE_OnHideARObjectSelectionUI, OnHideARObjectSelectionUI);
             }
             else
             {
-                Level.Current.EventProcessor.RemoveListener<GE_ShowARObjectSelectionUIOptionsData>(GameEventNames.OnShowARObjectSelectionUI, OnShowARObjectSelectionUI);
-                Level.Current.EventProcessor.RemoveListener(GameEventNames.OnHideARObjectSelectionUI, OnHideARObjectSelectionUI);
+                Level.Current.EventProcessor.RemoveListener<GE_ShowARObjectSelectionUIOptionsData>(GameEventNames.GE_OnShowARObjectSelectionUI, OnShowARObjectSelectionUI);
+                Level.Current.EventProcessor.RemoveListener(GameEventNames.GE_OnHideARObjectSelectionUI, OnHideARObjectSelectionUI);
             }
         }
 
         // Selection started
-        [GameEventListener(GameEventNames.OnShowARObjectSelectionUI)]
+        [GameEventListener(GameEventNames.GE_OnShowARObjectSelectionUI)]
         private void OnShowARObjectSelectionUI(GE_ShowARObjectSelectionUIOptionsData data)
         {
             bool foundCancel = false;
@@ -60,7 +60,7 @@ namespace ProphetAR
         }
 
         // Selection completed or cancelled
-        [GameEventListener(GameEventNames.OnHideARObjectSelectionUI)]
+        [GameEventListener(GameEventNames.GE_OnHideARObjectSelectionUI)]
         private void OnHideARObjectSelectionUI()
         {
             Clear();

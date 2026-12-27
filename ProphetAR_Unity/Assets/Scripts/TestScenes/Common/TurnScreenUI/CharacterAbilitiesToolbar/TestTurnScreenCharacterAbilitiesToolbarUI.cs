@@ -1,14 +1,12 @@
 ﻿using System;
 using System.Linq;
+using GameEvents;
 using TMPro;
 using UnityEngine;
 
 namespace ProphetAR
 {
-    public class TestTurnScreenCharacterAbilitiesToolbarUI : MonoBehaviour, 
-        IGameEventShowCharacterActionsUIListener,
-        IGameEventCharacterStatsModifiedListener,
-        IGameEventCharacterTurnCompleteListener
+    public class TestTurnScreenCharacterAbilitiesToolbarUI : MonoBehaviour
     {
         [SerializeField]
         private TestTurnScreenUI _testTurnScreenUI;
@@ -40,21 +38,22 @@ namespace ProphetAR
             {
                 if (bind)
                 {
-                    gamePlayer.EventProcessor.AddListenerWithData<IGameEventShowCharacterActionsUIListener, Character>(this);
-                    gamePlayer.EventProcessor.AddListenerWithData<IGameEventCharacterTurnCompleteListener, Character>(this);
-                    gamePlayer.EventProcessor.AddListenerWithData<IGameEventCharacterStatsModifiedListener, GameEventCharacterStatsModifiedData>(this);
+                    gamePlayer.EventProcessor.AddListener<Character>(GameEventNames.GE_OnShowCharacterActionsUI, OnShowCharacterActionsUI);
+                    gamePlayer.EventProcessor.AddListener<Character>(GameEventNames.GE_OnCharacterTurnComplete, OnCharacterTurnComplete);
+                    gamePlayer.EventProcessor.AddListener<GameEventCharacterStatsModifiedData>(GameEventNames.GE_OnCharacterStatsModified, OnCharacterStatsModified);
                 }
                 else
                 {
-                    gamePlayer.EventProcessor.RemoveListenerWithData<IGameEventShowCharacterActionsUIListener, Character>(this);
-                    gamePlayer.EventProcessor.RemoveListenerWithData<IGameEventCharacterTurnCompleteListener, Character>(this);
-                    gamePlayer.EventProcessor.RemoveListenerWithData<IGameEventCharacterStatsModifiedListener, GameEventCharacterStatsModifiedData>(this);
+                    gamePlayer.EventProcessor.RemoveListener<Character>(GameEventNames.GE_OnShowCharacterActionsUI, OnShowCharacterActionsUI);
+                    gamePlayer.EventProcessor.RemoveListener<Character>(GameEventNames.GE_OnCharacterTurnComplete, OnCharacterTurnComplete);
+                    gamePlayer.EventProcessor.RemoveListener<GameEventCharacterStatsModifiedData>(GameEventNames.GE_OnCharacterStatsModified, OnCharacterStatsModified);
                 }   
             }
         }
         
         // Show the character's abilities
-        void IGameEventWithTypedDataListener<IGameEventShowCharacterActionsUIListener, Character>.OnEvent(Character data)
+        [GameEventListener(GameEventNames.GE_OnShowCharacterActionsUI)]
+        private void OnShowCharacterActionsUI(Character data)
         {
             if (_currCharacter == data)
             {
@@ -69,13 +68,15 @@ namespace ProphetAR
         }
         
         // Character turn complete
-        void IGameEventWithTypedDataListener<IGameEventCharacterTurnCompleteListener, Character>.OnEvent(Character data)
+        [GameEventListener(GameEventNames.GE_OnCharacterTurnComplete)]
+        private void OnCharacterTurnComplete(Character data)
         {
             Clear();
         }
 
         // Show character action points as they decrease
-        void IGameEventWithTypedDataListener<IGameEventCharacterStatsModifiedListener, GameEventCharacterStatsModifiedData>.OnEvent(GameEventCharacterStatsModifiedData data)
+        [GameEventListener(GameEventNames.GE_OnCharacterStatsModified)]
+        private void OnCharacterStatsModified(GameEventCharacterStatsModifiedData data)
         {
             if (data.Character == _currCharacter)
             {
