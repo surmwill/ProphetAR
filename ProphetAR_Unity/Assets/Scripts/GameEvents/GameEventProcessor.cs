@@ -7,11 +7,15 @@ namespace GameEventsNew
 {
     public class GameEventProcessor
     {
+        public static bool DebugShouldPrintGameEvents => PlayerPrefs.GetInt(DebugPrintGameEventsPlayerPrefKey) != 0;
+        
+        public event Action<string> OnGameEventInvoked;
+        
         public const int HighPriority = 0;
         public const int DefaultPriority = 500;
         public const int LowPriority = 1000;
-
-        public event Action<string> OnGameEventInvoked;
+        
+        public const string DebugPrintGameEventsPlayerPrefKey = "DebugPrintGameEvents";
         
         private const int DefaultListenerCapacity = 4;
         private const int DefaultPendingCallCapacity = 4;
@@ -157,7 +161,7 @@ namespace GameEventsNew
             if (!_messengersWithoutData.TryGetValue(eventName, out GameEventMessengerWithoutData messengerWithoutData))
             {
                 Debug.LogWarning($"Event {eventName} does not exist");
-                OnAnyGameEventInvoked(eventName);
+                OnAnyGameEventInvoked(eventName, 0, null);
                 return;
             }
             
@@ -166,8 +170,13 @@ namespace GameEventsNew
         
         #endregion
         
-        private void OnAnyGameEventInvoked(string eventName)
+        private void OnAnyGameEventInvoked(string eventName, int numListeners, IEnumerable<string> debugListenerNames)
         {
+            if (DebugShouldPrintGameEvents)
+            {
+                Debug.Log($"[Game Event] \"{eventName}\" raised with {numListeners} listeners: {string.Join(",", debugListenerNames ?? Array.Empty<string>())}");   
+            }
+            
             OnGameEventInvoked?.Invoke(eventName);
         }
     }

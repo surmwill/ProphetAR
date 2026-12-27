@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+
+using static GameEventsNew.GameEventProcessor;
 
 namespace ProphetAR
 {
@@ -11,13 +14,15 @@ namespace ProphetAR
         private readonly Queue<PendingCall> _pendingCalls;
         
         private readonly string _eventName;
-        private readonly Action<string> _onInvokedCallback;
+        
+        // Event name, num listeners, listener names
+        private readonly Action<string, int, IEnumerable<string>> _onInvokedCallback;
 
         private long _sequence;
         private bool _dirty;
         private bool _isInvoking;
 
-        public GameEventMessengerWithoutData(string eventName, int listenerCapacity, int pendingCallCapacity, Action<string> onInvokedCallback)
+        public GameEventMessengerWithoutData(string eventName, int listenerCapacity, int pendingCallCapacity, Action<string, int, IEnumerable<string>> onInvokedCallback)
         {
             _listenerSlots = new(listenerCapacity);
             _callbackByIndex = new(listenerCapacity);
@@ -119,7 +124,11 @@ namespace ProphetAR
                 }
             }
 
-            _onInvokedCallback?.Invoke(_eventName);
+            _onInvokedCallback?.Invoke(
+                _eventName, 
+                _listenerSlots.Count,
+                !DebugShouldPrintGameEvents ? null : _listenerSlots.Select(s => s.ListenerName));
+            
             _isInvoking = false;
 
             // Flush pending calls
@@ -160,6 +169,8 @@ namespace ProphetAR
             public long Sequence { get; }
 
             public Action Callback { get; }
+
+            public string ListenerName => Callback.Method.DeclaringType?.Name ?? "<unknown>";
 
             public ListenerSlot(Action callback, int priority, long sequence)
             {
