@@ -2,20 +2,26 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+using static GameEventsNew.GameEventProcessorNew;
+
 namespace ProphetAR
 {
     public class GameEventMessengerWithoutData
     {
-        private const int DefaultListenerCapacity = 100;
-        private const int DefaultPendingCallCapacity = 5;
-
-        private readonly List<ListenerSlot> _listenerSlots = new(DefaultListenerCapacity);
-        private readonly Dictionary<Action, int> _callbackByIndex = new(DefaultListenerCapacity);
-        private readonly Queue<PendingCall> _pendingCalls = new(DefaultPendingCallCapacity);
+        private readonly List<ListenerSlot> _listenerSlots;
+        private readonly Dictionary<Action, int> _callbackByIndex;
+        private readonly Queue<PendingCall> _pendingCalls;
 
         private long _sequence;
         private bool _dirty;
         private bool _isInvoking;
+
+        public GameEventMessengerWithoutData(int listenerCapacity, int pendingCallCapacity)
+        {
+            _listenerSlots = new(listenerCapacity);
+            _callbackByIndex = new(listenerCapacity);
+            _pendingCalls = new(pendingCallCapacity);
+        }
 
         public void AddListener(Action callback, int priority)
         {

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using ProphetAR;
+using UnityEngine;
 
 namespace GameEventsNew
 {
@@ -10,55 +11,156 @@ namespace GameEventsNew
         public const int DefaultPriority = 500;
         public const int LowPriority = 1000;
         
-        private readonly Dictionary<Type, object> _typedMessengers = new();
-        private readonly GameEventMessengerWithoutData _untypedMessenger = new();
-
-        private GameEventMessengerWithData<TData> GetOrCreateTypedMessenger<TData>()
+        private const int DefaultListenerCapacity = 4;
+        private const int DefaultPendingCallCapacity = 4;
+        
+        private readonly Dictionary<string, object> _messengersWithData = new();
+        private readonly Dictionary<string, GameEventMessengerWithoutData> _messengersWithoutData = new();
+        
+        #region WITH_DATA
+        
+        public void PreCreateEventMessengerWithData<TData>(string eventName, int listenerCapacity, int pendingCallCapacity)
         {
-            Type key  = typeof(TData);
-            GameEventMessengerWithData<TData> typedMessenger = null;
-            
-            if (!_typedMessengers.TryGetValue(key, out object untypedMessenger))
+            if (_messengersWithData.ContainsKey(eventName))
             {
-                typedMessenger = new GameEventMessengerWithData<TData>();
-                _typedMessengers[key] = typedMessenger;
+                throw new InvalidOperationException($"Event {eventName} already exists");
+            }
+            
+            GameEventMessengerWithData<TData> messengerWithData = new(listenerCapacity, pendingCallCapacity);
+            _messengersWithData[eventName] = messengerWithData;
+        }
+
+        private GameEventMessengerWithData<TData> GetOrCreateEventMessengerWithData<TData>(string eventName)
+        {
+            GameEventMessengerWithData<TData> typedMessengerWithData = null;
+            if (!_messengersWithData.TryGetValue(eventName, out object untypedMessengerWithData))
+            {
+                typedMessengerWithData = new GameEventMessengerWithData<TData>(DefaultListenerCapacity, DefaultPendingCallCapacity);
+                _messengersWithData[eventName] = typedMessengerWithData;
             }
             else
             {
-                typedMessenger = (GameEventMessengerWithData<TData>) untypedMessenger;
+                typedMessengerWithData = untypedMessengerWithData as GameEventMessengerWithData<TData>;
+                if (typedMessengerWithData == null)
+                {
+                    throw new InvalidOperationException(GetEventDataTypeMismatchErrorMessage(
+                        eventName,
+                        GetMessengerDataType(untypedMessengerWithData),
+                        typeof(TData)));
+                }
             }
 
-            return typedMessenger;
+            return typedMessengerWithData;
         }
         
-        public void AddListener<TData>(Action<TData> listener, int priority = DefaultPriority)
+        public void AddListener<TData>(string eventName, Action<TData> listener, int priority = DefaultPriority)
         {
-            GetOrCreateTypedMessenger<TData>().AddListener(listener, priority);
+            GetOrCreateEventMessengerWithData<TData>(eventName).AddListener(listener, priority);
         }
 
-        public void RemoveListener<TData>(Action<TData> listener)
+        public void RemoveListener<TData>(string eventName, Action<TData> listener)
         {
-            GetOrCreateTypedMessenger<TData>().RemoveListener(listener);
+            if (!_messengersWithData.TryGetValue(eventName, out object untypedMessengerWithData))
+            {
+                Debug.LogWarning($"Event {eventName} does not exist");
+                return;
+            }
+            
+            GameEventMessengerWithData<TData> typedMessengerWithData = untypedMessengerWithData as GameEventMessengerWithData<TData>;
+            if (typedMessengerWithData == null)
+            {
+                throw new InvalidOperationException(GetEventDataTypeMismatchErrorMessage(
+                    eventName,
+                    GetMessengerDataType(untypedMessengerWithData),
+                    typeof(TData)));
+            }
+            
+            typedMessengerWithData.RemoveListener(listener);
         }
 
-        public void Invoke<TData>(TData data)
+        public void Invoke<TData>(string eventName, TData data)
         {
-            GetOrCreateTypedMessenger<TData>().Invoke(data);
+            if (!_messengersWithData.TryGetValue(eventName, out object untypedMessengerWithData))
+            {
+                Debug.LogWarning($"Event {eventName} does not exist");
+                return;
+            }
+            
+            GameEventMessengerWithData<TData> typedMessengerWithData = untypedMessengerWithData as GameEventMessengerWithData<TData>;
+            if (typedMessengerWithData == null)
+            {
+                throw new InvalidOperationException(GetEventDataTypeMismatchErrorMessage(
+                    eventName,
+                    GetMessengerDataType(untypedMessengerWithData),
+                    typeof(TData)));
+            }
+            
+            typedMessengerWithData.Invoke(data);
         }
 
-        public void AddListener(Action listener, int priority = DefaultPriority)
+        private static string GetEventDataTypeMismatchErrorMessage(string eventName, Type expectedType, Type actualType)
         {
-            _untypedMessenger.AddListener(listener, priority);
+            return $"Event {eventName} passes a data type of {expectedType.Name} but was provided {actualType.Name}";
+        }
+        
+        private static Type GetMessengerDataType(object untypedMessengerWithData)
+        {
+            return untypedMessengerWithData.GetType().GetGenericArguments()[0];
+        }
+        
+        #endregion
+        
+        #region WITHOUT_DATA
+        
+        public void PreCreateEventMessengerWithoutData(string eventName, int listenerCapacity, int pendingCallCapacity)
+        {
+            if (_messengersWithoutData.ContainsKey(eventName))
+            {
+                throw new InvalidOperationException($"Event {eventName} already exists");
+            }
+            
+            GameEventMessengerWithoutData messengerWithoutData = new(listenerCapacity, pendingCallCapacity);
+            _messengersWithoutData[eventName] = messengerWithoutData;
+        }
+        
+        private GameEventMessengerWithoutData GetOrCreateMessengerWithoutData(string eventName)
+        {
+            if (!_messengersWithoutData.TryGetValue(eventName, out GameEventMessengerWithoutData messengerWithoutData))
+            {
+                messengerWithoutData = new GameEventMessengerWithoutData(DefaultListenerCapacity, DefaultPendingCallCapacity);
+                _messengersWithoutData[eventName] = messengerWithoutData;
+            }
+
+            return messengerWithoutData;
         }
 
-        public void RemoveListener(Action listener)
+        public void AddListener(string eventName, Action listener, int priority = DefaultPriority)
         {
-            _untypedMessenger.RemoveListener(listener);
+            GetOrCreateMessengerWithoutData(eventName).AddListener(listener, priority);
         }
 
-        public void Invoke()
+        public void RemoveListener(string eventName, Action listener)
         {
-            _untypedMessenger.Invoke();
+            if (!_messengersWithoutData.TryGetValue(eventName, out GameEventMessengerWithoutData messengerWithoutData))
+            {
+                Debug.LogWarning($"Event {eventName} does not exist");
+                return;
+            }
+            
+            messengerWithoutData.RemoveListener(listener);
         }
+
+        public void Invoke(string eventName)
+        {
+            if (!_messengersWithoutData.TryGetValue(eventName, out GameEventMessengerWithoutData messengerWithoutData))
+            {
+                Debug.LogWarning($"Event {eventName} does not exist");
+                return;
+            }
+            
+            messengerWithoutData.Invoke();
+        }
+        
+        #endregion
     }
 }
