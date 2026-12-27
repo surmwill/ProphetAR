@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace GameEventsNew
 {
-    public class GameEventProcessorNew
+    public class GameEventProcessor
     {
         public const int HighPriority = 0;
         public const int DefaultPriority = 500;

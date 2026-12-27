@@ -8,7 +8,7 @@ using UnityEngine.TestTools;
 
 namespace ProphetAR.Tests
 {
-    public class TestGameEventProcessorNew
+    public class TestGameEventProcessor
     {
         /// <summary>
         /// Verifies that raising a typed data event delivers the payload to its registered listener.
@@ -16,7 +16,7 @@ namespace ProphetAR.Tests
         [Test]
         public void Invoke_TypedDataEvent_DeliversPayloadToListener()
         {
-            GameEventProcessorNew processor = new();
+            GameEventProcessor processor = new();
             int receivedValue = 0;
             Action<int> listener = value => receivedValue = value;
 
@@ -32,7 +32,7 @@ namespace ProphetAR.Tests
         [Test]
         public void Invoke_NoDataEvent_InvokesListener()
         {
-            GameEventProcessorNew processor = new();
+            GameEventProcessor processor = new();
             bool invoked = false;
             Action listener = () => invoked = true;
 
@@ -48,16 +48,16 @@ namespace ProphetAR.Tests
         [Test]
         public void AddListener_SamePriority_ExecutesInFifoOrder()
         {
-            GameEventProcessorNew processor = new();
+            GameEventProcessor processor = new();
             List<string> executionOrder = new();
 
             Action<int> first = _ => executionOrder.Add("first");
             Action<int> second = _ => executionOrder.Add("second");
             Action<int> third = _ => executionOrder.Add("third");
 
-            processor.AddListener("OnOrderCheck", first, GameEventProcessorNew.DefaultPriority);
-            processor.AddListener("OnOrderCheck", second, GameEventProcessorNew.DefaultPriority);
-            processor.AddListener("OnOrderCheck", third, GameEventProcessorNew.DefaultPriority);
+            processor.AddListener("OnOrderCheck", first, GameEventProcessor.DefaultPriority);
+            processor.AddListener("OnOrderCheck", second, GameEventProcessor.DefaultPriority);
+            processor.AddListener("OnOrderCheck", third, GameEventProcessor.DefaultPriority);
 
             processor.Invoke("OnOrderCheck", 1);
 
@@ -70,14 +70,14 @@ namespace ProphetAR.Tests
         [Test]
         public void AddListener_DifferentPriorities_LowerNumericPriorityFiresFirst()
         {
-            GameEventProcessorNew processor = new();
+            GameEventProcessor processor = new();
             List<string> executionOrder = new();
 
             Action<int> lowPriority = _ => executionOrder.Add("low");
             Action<int> highPriority = _ => executionOrder.Add("high");
 
-            processor.AddListener("OnPriorityCheck", lowPriority, GameEventProcessorNew.LowPriority);
-            processor.AddListener("OnPriorityCheck", highPriority, GameEventProcessorNew.HighPriority);
+            processor.AddListener("OnPriorityCheck", lowPriority, GameEventProcessor.LowPriority);
+            processor.AddListener("OnPriorityCheck", highPriority, GameEventProcessor.HighPriority);
 
             processor.Invoke("OnPriorityCheck", 1);
 
@@ -90,7 +90,7 @@ namespace ProphetAR.Tests
         [Test]
         public void Invoke_SecondListenerRemovesFirstListener_DoesNotThrowAndFlushesRemoval()
         {
-            GameEventProcessorNew processor = new();
+            GameEventProcessor processor = new();
             int firstCallCount = 0;
             int secondCallCount = 0;
 
@@ -122,7 +122,7 @@ namespace ProphetAR.Tests
         [Test]
         public void Invoke_WrongPayloadType_ThrowsInvalidOperationException()
         {
-            GameEventProcessorNew processor = new();
+            GameEventProcessor processor = new();
             Action<int> listener = _ => { };
 
             processor.AddListener("OnTypedEvent", listener);
@@ -136,7 +136,7 @@ namespace ProphetAR.Tests
         [Test]
         public void Invoke_UnregisteredEvent_DoesNotThrow()
         {
-            GameEventProcessorNew processor = new();
+            GameEventProcessor processor = new();
 
             Assert.DoesNotThrow(() => processor.Invoke("OnMissingEvent"));
             Assert.DoesNotThrow(() => processor.Invoke("OnMissingTypedEvent", 123));
@@ -148,7 +148,7 @@ namespace ProphetAR.Tests
         [Test]
         public void Invoke_FirstListenerAddsSecondListener_DefersUntilNextInvoke()
         {
-            GameEventProcessorNew processor = new();
+            GameEventProcessor processor = new();
             int firstCallCount = 0;
             int secondCallCount = 0;
 
@@ -176,7 +176,7 @@ namespace ProphetAR.Tests
         [Test]
         public void PreCreateEventMessenger_DuplicateName_ThrowsInvalidOperationException()
         {
-            GameEventProcessorNew processor = new();
+            GameEventProcessor processor = new();
 
             processor.PreCreateEventMessengerWithData<int>("OnDuplicateEvent", 4, 4);
 
@@ -190,14 +190,14 @@ namespace ProphetAR.Tests
         [Test]
         public void Invoke_ThrowingListener_DoesNotStopRemainingListeners()
         {
-            GameEventProcessorNew processor = new();
+            GameEventProcessor processor = new();
             int secondCallCount = 0;
 
             Action<int> throwing = _ => throw new InvalidOperationException("Listener boom");
             Action<int> healthy = _ => secondCallCount++;
 
-            processor.AddListener("OnFaultyEvent", throwing, GameEventProcessorNew.HighPriority);
-            processor.AddListener("OnFaultyEvent", healthy, GameEventProcessorNew.LowPriority);
+            processor.AddListener("OnFaultyEvent", throwing, GameEventProcessor.HighPriority);
+            processor.AddListener("OnFaultyEvent", healthy, GameEventProcessor.LowPriority);
 
             LogAssert.Expect(LogType.Exception, new Regex("InvalidOperationException"));
             Assert.DoesNotThrow(() => processor.Invoke("OnFaultyEvent", 1));
