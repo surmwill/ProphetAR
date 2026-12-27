@@ -10,15 +10,21 @@ namespace ProphetAR
         private readonly Dictionary<Action<TData>, int> _callbackByIndex;
         private readonly Queue<PendingCall> _pendingCalls;
 
+        private readonly string _eventName;
+        private readonly Action<string> _onInvokedCallback;
+        
         private long _sequence;
         private bool _dirty;
         private bool _isInvoking;
 
-        public GameEventMessengerWithData(int listenerCapacity, int pendingCallCapacity)
+        public GameEventMessengerWithData(string eventName, int listenerCapacity, int pendingCallCapacity, Action<string> onInvokedCallback)
         {
             _listenerSlots = new(listenerCapacity);
             _callbackByIndex = new(listenerCapacity);
             _pendingCalls = new(pendingCallCapacity);
+
+            _eventName = eventName;
+            _onInvokedCallback = onInvokedCallback;
         }
 
         public void AddListener(Action<TData> callback, int priority)
@@ -113,6 +119,7 @@ namespace ProphetAR
                 }
             }
             
+            _onInvokedCallback?.Invoke(_eventName);
             _isInvoking = false;   
 
             // Flush pending calls

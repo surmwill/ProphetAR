@@ -10,6 +10,8 @@ namespace GameEventsNew
         public const int HighPriority = 0;
         public const int DefaultPriority = 500;
         public const int LowPriority = 1000;
+
+        public event Action<string> OnGameEventInvoked;
         
         private const int DefaultListenerCapacity = 4;
         private const int DefaultPendingCallCapacity = 4;
@@ -26,7 +28,7 @@ namespace GameEventsNew
                 throw new InvalidOperationException($"Event {eventName} already exists");
             }
             
-            GameEventMessengerWithData<TData> messengerWithData = new(listenerCapacity, pendingCallCapacity);
+            GameEventMessengerWithData<TData> messengerWithData = new(eventName, listenerCapacity, pendingCallCapacity, OnAnyGameEventInvoked);
             _messengersWithData[eventName] = messengerWithData;
         }
 
@@ -35,7 +37,7 @@ namespace GameEventsNew
             GameEventMessengerWithData<TData> typedMessengerWithData = null;
             if (!_messengersWithData.TryGetValue(eventName, out object untypedMessengerWithData))
             {
-                typedMessengerWithData = new GameEventMessengerWithData<TData>(DefaultListenerCapacity, DefaultPendingCallCapacity);
+                typedMessengerWithData = new GameEventMessengerWithData<TData>(eventName, DefaultListenerCapacity, DefaultPendingCallCapacity, OnAnyGameEventInvoked);
                 _messengersWithData[eventName] = typedMessengerWithData;
             }
             else
@@ -119,7 +121,7 @@ namespace GameEventsNew
                 throw new InvalidOperationException($"Event {eventName} already exists");
             }
             
-            GameEventMessengerWithoutData messengerWithoutData = new(listenerCapacity, pendingCallCapacity);
+            GameEventMessengerWithoutData messengerWithoutData = new(eventName, listenerCapacity, pendingCallCapacity, OnAnyGameEventInvoked);
             _messengersWithoutData[eventName] = messengerWithoutData;
         }
         
@@ -127,7 +129,7 @@ namespace GameEventsNew
         {
             if (!_messengersWithoutData.TryGetValue(eventName, out GameEventMessengerWithoutData messengerWithoutData))
             {
-                messengerWithoutData = new GameEventMessengerWithoutData(DefaultListenerCapacity, DefaultPendingCallCapacity);
+                messengerWithoutData = new GameEventMessengerWithoutData(eventName, DefaultListenerCapacity, DefaultPendingCallCapacity, OnAnyGameEventInvoked);
                 _messengersWithoutData[eventName] = messengerWithoutData;
             }
 
@@ -155,6 +157,7 @@ namespace GameEventsNew
             if (!_messengersWithoutData.TryGetValue(eventName, out GameEventMessengerWithoutData messengerWithoutData))
             {
                 Debug.LogWarning($"Event {eventName} does not exist");
+                OnAnyGameEventInvoked(eventName);
                 return;
             }
             
@@ -162,5 +165,10 @@ namespace GameEventsNew
         }
         
         #endregion
+        
+        private void OnAnyGameEventInvoked(string eventName)
+        {
+            OnGameEventInvoked?.Invoke(eventName);
+        }
     }
 }

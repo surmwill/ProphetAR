@@ -11,7 +11,7 @@ namespace ProphetAR
         
         public long RequestNum { get; }
         
-        public abstract Type CompletedByGameEventType { get; }
+        public abstract string CompletedByGameEvent { get; }
         
         public abstract string Name { get; }
         
@@ -36,10 +36,10 @@ namespace ProphetAR
         }
 
         /// <summary>
-        /// Note that the GameEvent will always match the <see cref="CompletedByGameEventType"/> we provide.
+        /// Note that the game event name will always match the <see cref="CompletedByGameEvent"/> we provide.
         /// Implement this method for any additional checking.
         /// </summary>
-        public virtual bool IsCompletedByGameEvent(GameEvent gameEvent)
+        public virtual bool IsCompletedByGameEvent(string gameEventName)
         {
             return true;
         }

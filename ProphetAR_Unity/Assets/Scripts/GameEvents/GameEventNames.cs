@@ -20,7 +20,7 @@
         
         public const string GE_OnShowCharacterActionsUI = "OnShowCharacterActionsUI";
         public const string GE_OnCharacterStatsModified = "OnCharacterStatsModified";
-        public const string GE_OnCharacterTurnComplete =  "OnCharacterTurnComplete";
+        public const string GE_OnCharacterTurnComplete = "OnCharacterTurnComplete";
 
         #endregion
     }

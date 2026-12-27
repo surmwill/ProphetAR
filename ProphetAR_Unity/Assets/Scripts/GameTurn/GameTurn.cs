@@ -21,8 +21,8 @@ namespace ProphetAR
 
         private readonly Level _level;
 
-        // The key is the type of game event that fulfills the action request
-        private readonly Dictionary<Type, List<GameTurnActionRequest>> _actionRequestsForFulfillment = new();
+        // The key is the name of the game event that (possibly, subject to other external conditions) fulfills the action requests
+        private readonly Dictionary<string, List<GameTurnActionRequest>> _actionRequestsForFulfillment = new();
         
         private bool _isInitialBuildComplete;
         
@@ -36,8 +36,8 @@ namespace ProphetAR
         // Initialization
         public void PreTurn()
         {
-            _level.EventProcessor.OnGameEventRaised += OnAllGameEvents;
-            Player.EventProcessor.OnGameEventRaised += OnAllGameEvents;
+            _level.EventProcessor.OnGameEventInvoked += OnAllGameEvents;
+            Player.EventProcessor.OnGameEventInvoked += OnAllGameEvents;
             
             ActionRequests.OnAdded += OnAddedActionRequest;
             ActionRequests.OnRemoved += OnRemovedActionRequest;
@@ -159,8 +159,8 @@ namespace ProphetAR
         // Cleanup
         private void OnPostTurn()
         {
-            _level.EventProcessor.OnGameEventRaised -= OnAllGameEvents;
-            Player.EventProcessor.OnGameEventRaised -= OnAllGameEvents;
+            _level.EventProcessor.OnGameEventInvoked -= OnAllGameEvents;
+            Player.EventProcessor.OnGameEventInvoked -= OnAllGameEvents;
             
             ActionRequests.OnAdded -= OnAddedActionRequest;
             ActionRequests.OnRemoved -= OnRemovedActionRequest;
@@ -220,10 +220,10 @@ namespace ProphetAR
         {
             GameTurnActionRequest addedActionRequest = addedActionRequestItem.Data;
             
-            if (!_actionRequestsForFulfillment.TryGetValue(addedActionRequest.CompletedByGameEventType, out List<GameTurnActionRequest> requestsToFufill))
+            if (!_actionRequestsForFulfillment.TryGetValue(addedActionRequest.CompletedByGameEvent, out List<GameTurnActionRequest> requestsToFufill))
             {
                 requestsToFufill = new List<GameTurnActionRequest>();
-                _actionRequestsForFulfillment[addedActionRequest.CompletedByGameEventType] = requestsToFufill;
+                _actionRequestsForFulfillment[addedActionRequest.CompletedByGameEvent] = requestsToFufill;
             }
             requestsToFufill.Add(addedActionRequest);
             
@@ -234,12 +234,12 @@ namespace ProphetAR
         private void OnRemovedActionRequest(CustomPriorityQueueItem<GameTurnActionRequest> removedActionRequestItem, bool fromDequeue)
         {
             GameTurnActionRequest removedActionRequest = removedActionRequestItem.Data;
-            if (_actionRequestsForFulfillment.TryGetValue(removedActionRequest.CompletedByGameEventType, out List<GameTurnActionRequest> requestsToFufill))
+            if (_actionRequestsForFulfillment.TryGetValue(removedActionRequest.CompletedByGameEvent, out List<GameTurnActionRequest> requestsToFufill))
             {
                 requestsToFufill.Remove(removedActionRequest);
                 if (requestsToFufill.Count == 0)
                 {
-                    _actionRequestsForFulfillment.Remove(removedActionRequest.CompletedByGameEventType);
+                    _actionRequestsForFulfillment.Remove(removedActionRequest.CompletedByGameEvent);
                 }
             }
             
@@ -253,19 +253,20 @@ namespace ProphetAR
                 new GE_GameTurnActionsModifiedData(_isInitialBuildComplete, changedActionRequestItem.Data, GE_GameTurnActionsModifiedData.ModificationType.PriorityChanged, priorityChanged:(prevPriority, newPriority))));   
         }
         
-        private void OnAllGameEvents(GameEvent gameEvent)
+        private void OnAllGameEvents(string gameEventName)
         {
-            Type gameEventType = gameEvent.GetType();
-            if (_actionRequestsForFulfillment.TryGetValue(gameEventType, out List<GameTurnActionRequest> actionRequestsFulfilledByGameEventType))
+            if (!_actionRequestsForFulfillment.TryGetValue(gameEventName, out List<GameTurnActionRequest> actionRequestsFulfilledByGameEventType))
             {
-                for (int i = actionRequestsFulfilledByGameEventType.Count - 1; i >= 0; i--)
+                return;
+            }
+            
+            for (int i = actionRequestsFulfilledByGameEventType.Count - 1; i >= 0; i--)
+            {
+                GameTurnActionRequest actionRequest = actionRequestsFulfilledByGameEventType[i];
+                if (actionRequest.IsCompletedByGameEvent(gameEventName))
                 {
-                    GameTurnActionRequest actionRequest = actionRequestsFulfilledByGameEventType[i];
-                    if (actionRequest.IsCompletedByGameEvent(gameEvent))
-                    {
-                        actionRequestsFulfilledByGameEventType.RemoveAt(i);
-                        ActionRequests.Remove(actionRequest);
-                    }
+                    actionRequestsFulfilledByGameEventType.RemoveAt(i);
+                    ActionRequests.Remove(actionRequest);
                 }
             }
         }
