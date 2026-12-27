@@ -1,4 +1,6 @@
-﻿namespace ProphetAR
+﻿using GameEventsNew;
+
+namespace ProphetAR
 {
     public class GamePlayer
     {

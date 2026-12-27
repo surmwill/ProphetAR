@@ -1,7 +1,7 @@
 ﻿
 namespace ProphetAR
 {
-    public class GameEventGameTurnActionsModifiedData
+    public class GE_GameTurnActionsModifiedData
     {
         // We might not care about modifications of actions while we're still in the process of building the turn's initial action list
         public bool HasInitialTurnBeenBuilt { get; }
@@ -16,7 +16,7 @@ namespace ProphetAR
         // Contains information about the removal if that is indeed the modification reason
         public bool? RemovedByDequeue { get; }
         
-        public GameEventGameTurnActionsModifiedData(
+        public GE_GameTurnActionsModifiedData(
             bool hasInitialTurnBeenBuilt,
             GameTurnActionRequest modifiedRequest, 
             ModificationType modificationType, 

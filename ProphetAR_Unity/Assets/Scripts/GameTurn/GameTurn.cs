@@ -228,7 +228,7 @@ namespace ProphetAR
             requestsToFufill.Add(addedActionRequest);
             
             Player.EventProcessor.RaiseEventWithData(
-                new GameEventGameTurnActionsModified(new GameEventGameTurnActionsModifiedData(_isInitialBuildComplete, addedActionRequest, GameEventGameTurnActionsModifiedData.ModificationType.Added)));   
+                new GameEventGameTurnActionsModified(new GE_GameTurnActionsModifiedData(_isInitialBuildComplete, addedActionRequest, GE_GameTurnActionsModifiedData.ModificationType.Added)));   
         }
         
         private void OnRemovedActionRequest(CustomPriorityQueueItem<GameTurnActionRequest> removedActionRequestItem, bool fromDequeue)
@@ -244,13 +244,13 @@ namespace ProphetAR
             }
             
             Player.EventProcessor.RaiseEventWithData(new GameEventGameTurnActionsModified(
-                new GameEventGameTurnActionsModifiedData(_isInitialBuildComplete, removedActionRequest, GameEventGameTurnActionsModifiedData.ModificationType.Removed, removedByDequeue:fromDequeue)));   
+                new GE_GameTurnActionsModifiedData(_isInitialBuildComplete, removedActionRequest, GE_GameTurnActionsModifiedData.ModificationType.Removed, removedByDequeue:fromDequeue)));   
         }
 
         private void OnChangedActionRequestPriority(CustomPriorityQueueItem<GameTurnActionRequest> changedActionRequestItem, int prevPriority, int newPriority)
         {
             Player.EventProcessor.RaiseEventWithData(new GameEventGameTurnActionsModified(
-                new GameEventGameTurnActionsModifiedData(_isInitialBuildComplete, changedActionRequestItem.Data, GameEventGameTurnActionsModifiedData.ModificationType.PriorityChanged, priorityChanged:(prevPriority, newPriority))));   
+                new GE_GameTurnActionsModifiedData(_isInitialBuildComplete, changedActionRequestItem.Data, GE_GameTurnActionsModifiedData.ModificationType.PriorityChanged, priorityChanged:(prevPriority, newPriority))));   
         }
         
         private void OnAllGameEvents(GameEvent gameEvent)
